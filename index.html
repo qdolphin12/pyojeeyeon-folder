@@ -12,10 +12,56 @@ ul{list-style:none;padding:0} li{display:flex;justify-content:space-between;alig
 li p{margin:2px 0 0;font-size:15px;opacity:.7} li span{font-weight:700;color:#B8955A;white-space:nowrap;margin-left:16px}
 .hours{background:#fff;border-left:6px solid #B8955A;border-radius:10px;padding:16px 20px;font-size:18px}
 footer{text-align:center;margin-top:40px;font-size:14px;opacity:.6}
-</style></head><body><div class="wrap">
+.count{font-style:normal;font-variant-numeric:tabular-nums}
+li{transition:transform .35s ease,box-shadow .35s ease}
+@media (hover:hover){li:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(31,29,27,.08)}}
+@media (prefers-reduced-motion:no-preference){
+.motion .hero img{opacity:0;transform:scale(1.015);transition:opacity 1.2s ease-out,transform 1.6s ease-out}
+.motion.ready .hero img{opacity:1;transform:none}
+.motion h1{clip-path:inset(0 100% 0 0);transition:clip-path 1s cubic-bezier(.65,0,.35,1) .35s}
+.motion.ready h1{clip-path:inset(0 0 0 0)}
+.motion .sub{opacity:0;transition:opacity .8s ease .9s}
+.motion.ready .sub{opacity:.75}
+.motion li.reveal{opacity:0;transform:translateY(12px);transition:opacity .6s ease,transform .6s ease,box-shadow .35s ease;transition-delay:calc(var(--i,0)*140ms),calc(var(--i,0)*140ms),0s}
+.motion li.reveal.in{opacity:1;transform:none}
+@media (hover:hover){.motion li.reveal.in:hover{transform:translateY(-3px);transition-delay:0s}}
+}
+@media (prefers-reduced-motion:reduce){li,li:hover{transition:none;transform:none}}
+</style>
+<script>
+if(window.matchMedia&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion');
+</script></head><body><div class="wrap">
 <div class="hero"><img src="images/hero.jpg" alt="초상화가 들어간 은반지"></div>
 <h1>실버룸</h1><p class="sub">성수동 1인 은 공방 · 손으로 두드린 은 장신구</p>
-<h2>대표 메뉴</h2><ul><li><div><b>망치결 은반지</b><p>이번 달 남은 수량 7개</p></div><span>68,000원</span></li><li><div><b>물방울 은귀걸이</b></div><span>54,000원</span></li></ul>
+<h2>대표 메뉴</h2><ul><li><div><b>망치결 은반지</b><p>이번 달 남은 수량 <em class="count" data-to="7">7</em>개</p></div><span>68,000원</span></li><li><div><b>물방울 은귀걸이</b></div><span>54,000원</span></li></ul>
 <h2>영업 시간</h2><div class="hours">작업실 방문: 토 13:00~18:00 예약제</div>
 <footer>© 실버룸</footer>
-</div></body></html>
+</div>
+<script>
+(function(){
+  var root=document.documentElement;
+  if(!root.classList.contains('motion'))return;
+  var img=document.querySelector('.hero img');
+  function start(){requestAnimationFrame(function(){root.classList.add('ready')})}
+  if(!img||img.complete)start();else{img.addEventListener('load',start);img.addEventListener('error',start);setTimeout(start,1500)}
+
+  function countUp(el){
+    var to=+el.dataset.to,dur=900,t0=null;
+    el.textContent='0';
+    function step(t){if(t0===null)t0=t;var p=Math.min((t-t0)/dur,1),e=1-Math.pow(1-p,3);el.textContent=Math.round(to*e);if(p<1)requestAnimationFrame(step)}
+    requestAnimationFrame(step);
+  }
+  var items=document.querySelectorAll('li');
+  items.forEach(function(li,i){li.style.setProperty('--i',i);li.classList.add('reveal')});
+  if(!('IntersectionObserver' in window)){items.forEach(function(li){li.classList.add('in')});return}
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(!en.isIntersecting)return;
+      var li=en.target;li.classList.add('in');io.unobserve(li);
+      var c=li.querySelector('.count');
+      if(c)setTimeout(function(){countUp(c)},(+li.style.getPropertyValue('--i')||0)*140+200);
+    });
+  },{threshold:.2});
+  items.forEach(function(li){io.observe(li)});
+})();
+</script></body></html>
